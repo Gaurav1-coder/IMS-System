@@ -1,0 +1,38 @@
+services:
+  # ─── Backend (Node/Express) ───────────────────────────────────────────────────
+  - type: web
+    name: ims-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: MONGODB_URL
+        sync: false          # fill this in Render dashboard
+      - key: CLOUD_NAME
+        sync: false
+      - key: API_KEY
+        sync: false
+      - key: API_SECRET
+        sync: false
+      - key: SecretKey
+        sync: false
+      - key: NODE_ENV
+        value: production
+
+  # ─── Frontend (React Static Site) ────────────────────────────────────────────
+  - type: web
+    name: ims-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: build
+    envVars:
+      - key: REACT_APP_API_URL
+        sync: false          # fill this with backend URL after deploy
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

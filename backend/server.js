@@ -18,28 +18,36 @@ const analyticsrouter = require('./Routers/analyticsRouter');
 
 
 require("dotenv").config();
+
 const PORT = process.env.PORT || 5005;
 
 const app = express();
 const server = http.createServer(app);
 
 const allowedOrigins = [
-  "https://advanced-inventory-management-system.vercel.app",
+  process.env.FRONTEND_URL,                        // Render frontend URL (set in env)
   "http://localhost:3000",
   "http://localhost:5173",
   "http://127.0.0.1:3000",
-  "http://127.0.0.1:5173"
-];
+  "http://127.0.0.1:5173",
+].filter(Boolean);
 
 app.use(cors({
-  origin: true, // For development, allow all origins.
+  origin: function (origin, callback) {
+    // Allow requests with no origin (mobile apps, curl, Postman)
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
   credentials: true,
 }));
 
 const io = new Server(server, {
   cors: {
-    origin: true, // For development, allow all origins.
+    origin: allowedOrigins,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
     credentials: true,
   },
